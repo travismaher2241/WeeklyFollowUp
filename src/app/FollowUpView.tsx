@@ -206,10 +206,10 @@ export default function FollowUpView({ data, today }: { data: FollowUpData; toda
         {tab === 'quote' ? (
           <a
             className="button-link"
-            href={`/api/export?type=quotes${customer ? `&customer=${encodeURIComponent(customer)}` : ''}`}
+            href={`/api/export?type=quotes${customer ? `&customer=${encodeURIComponent(customer)}` : ''}${salesperson ? `&salesperson=${encodeURIComponent(salesperson)}` : ''}`}
             title={customer ? "Download this customer's outstanding quotes" : 'Download every outstanding quote'}
           >
-            {customer ? 'Download quotes spreadsheet' : 'Download all quotes'}
+            {customer || salesperson ? 'Download quotes spreadsheet' : 'Download all quotes'}
           </a>
         ) : (
           <button
@@ -222,7 +222,11 @@ export default function FollowUpView({ data, today }: { data: FollowUpData; toda
         )}
         <div className="side-hint">
           {tab === 'quote' ? 'Quotes' : tab === 'open' ? 'Open orders only' : tab === 'inprogress' ? 'In-progress orders only' : 'Open and in-progress orders'}
-          {customer ? ` for ${customer}.` : ' for every customer. Choose a customer for just theirs.'}
+          {customer
+            ? ` for ${customer}${salesperson ? ` (${salesperson})` : ''}.`
+            : salesperson
+              ? ` for ${salesperson}'s customers.`
+              : ' for every customer. Choose a customer or salesperson to narrow it.'}
         </div>
       </div>
     </div>
@@ -241,9 +245,12 @@ export default function FollowUpView({ data, today }: { data: FollowUpData; toda
       {picking && tab !== 'quote' && (
         <PickOrders
           customer={customer}
+          salesperson={salesperson}
           rows={data.rows.filter(
             (r) =>
-              (tab === 'open' || tab === 'inprogress' ? r.kind === tab : isOrder(r)) && (!customer || r.customer === customer),
+              (tab === 'open' || tab === 'inprogress' ? r.kind === tab : isOrder(r)) &&
+              (!customer || r.customer === customer) &&
+              (!salesperson || r.salesperson === salesperson),
           )}
           kinds={tab === 'open' || tab === 'inprogress' ? tab : 'all'}
           today={today}
@@ -839,12 +846,14 @@ function mondayOf(iso: string): string {
 /** Choose which of a customer's orders go in the spreadsheet before downloading it. */
 function PickOrders({
   customer,
+  salesperson,
   rows,
   today,
   kinds,
   onClose,
 }: {
   customer: string;
+  salesperson: string;
   rows: FollowUpRow[];
   today: string;
   kinds: 'open' | 'inprogress' | 'all';
@@ -879,7 +888,7 @@ function PickOrders({
   const ids = sorted.filter((r) => chosen.has(r.id)).map((r) => r.id);
   // Everything ticked: send no list, so the link stays short even for the full list.
   const everything = ids.length === sorted.length;
-  const href = `/api/export?status=${kinds}${customer ? `&customer=${encodeURIComponent(customer)}` : ''}${everything ? '' : `&orders=${ids.map(encodeURIComponent).join(',')}`}`;
+  const href = `/api/export?status=${kinds}${customer ? `&customer=${encodeURIComponent(customer)}` : ''}${salesperson ? `&salesperson=${encodeURIComponent(salesperson)}` : ''}${everything ? '' : `&orders=${ids.map(encodeURIComponent).join(',')}`}`;
 
   return (
     <div className="overlay center" onClick={onClose}>
@@ -887,7 +896,7 @@ function PickOrders({
         <div className="drawer-head">
           <div>
             <div className="muted small">{kinds === 'open' ? 'Open orders' : kinds === 'inprogress' ? 'In-progress orders' : 'Open and in-progress orders'} spreadsheet</div>
-            <h2 style={{ margin: 0 }}>{customer || 'All customers'}</h2>
+            <h2 style={{ margin: 0 }}>{customer || (salesperson ? `${salesperson}: all their customers` : 'All customers')}</h2>
           </div>
           <button className="secondary" onClick={onClose}>
             Cancel

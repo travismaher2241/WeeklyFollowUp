@@ -17,6 +17,8 @@ function excelDate(iso: string): Date {
 export async function GET(req: NextRequest) {
   // No customer means the full list, with a Customer column on every row.
   const customer = req.nextUrl.searchParams.get('customer')?.trim() ?? '';
+  // Optional salesperson: only their customers' orders or quotes. Works with or without a customer.
+  const rep = req.nextUrl.searchParams.get('salesperson')?.trim() ?? '';
   const all = !customer;
 
   let data;
@@ -35,7 +37,7 @@ export async function GET(req: NextRequest) {
   const picked = req.nextUrl.searchParams.get('orders');
   const only = picked === null ? null : new Set(picked.split(',').map((s) => s.trim()).filter(Boolean));
   const rows = data.rows
-    .filter((r) => (quotes ? r.kind === 'quote' : wantKind(r.kind)) && (all || r.customer === customer))
+    .filter((r) => (quotes ? r.kind === 'quote' : wantKind(r.kind)) && (all || r.customer === customer) && (!rep || r.salesperson === rep))
     .filter((r) => quotes || !only || only.has(r.id))
     .sort((a, b) =>
       (all ? a.customer.localeCompare(b.customer) : 0) ||
@@ -58,9 +60,10 @@ export async function GET(req: NextRequest) {
   ws.columns = all ? [{ width: 36 }, ...cols] : cols;
   const o = all ? 1 : 0; // column offset when the Customer column is first
 
+  const who = rep ? `${rep}` : 'All customers';
   ws.getCell('A1').value = all ? (quotes
-        ? 'All customers: outstanding quotes'
-        : `All customers: ${status === 'open' ? 'open' : status === 'inprogress' ? 'in-progress' : 'open and in-progress'} orders`) : customer;
+        ? `${who}: outstanding quotes`
+        : `${who}: ${status === 'open' ? 'open' : status === 'inprogress' ? 'in-progress' : 'open and in-progress'} orders`) : customer;
   ws.getCell('A1').font = { bold: true, size: 14 };
 
   const green = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6F6ED' } } as const;
@@ -172,8 +175,9 @@ export async function GET(req: NextRequest) {
   const buf = await wb.xlsx.writeBuffer();
   // File names Trav chose (27/11/2026): "<Customer> - Delivery Confirmation <date>" for in-progress orders,
   // "<Customer> - Upcoming Orders <date>" for open orders, "<Customer> - Quote follow up <date>" for quotes.
-  // The All orders tab uses "Delivery Confirmation"; with no customer chosen the name starts "All Customers".
-  const safe = all ? 'All Customers' : customer.replace(/[^\w\s.&-]/g, '').trim().slice(0, 60) || 'Customer';
+  // The All orders tab uses "Delivery Confirmation". No customer: starts with the salesperson, else "All Customers".
+  const clean = (t: string) => t.replace(/[^\w\s.&-]/g, '').trim().slice(0, 60);
+  const safe = all ? (rep ? clean(rep) || 'Salesperson' : 'All Customers') : customer.replace(/[^\w\s.&-]/g, '').trim().slice(0, 60) || 'Customer';
   const what = quotes ? 'Quote follow up' : status === 'open' ? 'Upcoming Orders' : 'Delivery Confirmation';
   const filename = `${safe} - ${what} ${showDate(todayMelbourne()).replace(/\//g, '-')}.xlsx`;
   return new NextResponse(buf as ArrayBuffer, {
