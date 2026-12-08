@@ -29,6 +29,8 @@ export interface FollowUpRow {
   followUpDate: string | null;
   /** Quotes only: QUOTEEXPIRY. */
   expiry: string | null;
+  /** Orders only: JOBHEADER.ORDERNOTES, shown as "Job Instructions" when you click the order. Empty when none. */
+  instructions: string;
   /** Extra fields shown when you click an order. Label -> value, blanks left out. */
   details: [string, string][];
 }
@@ -71,6 +73,20 @@ function joinParts(...parts: unknown[]): string {
   return parts.map(cell).filter(Boolean).join(', ');
 }
 
+/** Long free text from Ostendo: line breaks kept, any rich-text (RTF) markup stripped, capped at 4,000 characters. */
+function noteText(v: unknown): string {
+  let s = cell(v).replace(/\r\n?/g, '\n');
+  if (s.startsWith('{\\rtf')) {
+    s = s
+      .replace(/\\par[d]?\s?/g, '\n')
+      .replace(/\{\\\*[^{}]*\}/g, '')
+      .replace(/\\'([0-9a-f]{2})/gi, (_, h: string) => String.fromCharCode(parseInt(h, 16)))
+      .replace(/\\[a-z]+-?\d* ?/gi, '')
+      .replace(/[{}]/g, '');
+  }
+  return s.replace(/\n{3,}/g, '\n\n').trim().slice(0, 4000);
+}
+
 function buildDetails(r: OstendoRow, kind: ListKind): [string, string][] {
   const d: [string, string][] = [
     ['Contact', cell(r.ORDERCONTACT)],
@@ -102,8 +118,9 @@ function buildDetails(r: OstendoRow, kind: ListKind): [string, string][] {
   }
   d.push(
     ['Created in Ostendo by', joinParts(r.SYSUSERCREATED)],
-    ['Notes', cell(r.ORDERNOTES).slice(0, 2000)],
-    ['Work notes', cell(r.WORKNOTES).slice(0, 2000)],
+    // Orders show ORDERNOTES on its own as "Job Instructions" (see instructionsText), so only quotes list it here.
+    ['Notes', kind === 'quote' ? noteText(r.ORDERNOTES) : ''],
+    ['Work notes', noteText(r.WORKNOTES)],
   );
   return d.filter(([, v]) => v);
 }
@@ -112,6 +129,7 @@ function mapRow(r: OstendoRow, kind: ListKind): FollowUpRow {
   return {
     followUpDate: kind === 'quote' ? parseOstendoDate(cell(r.QUOTEFOLLOWUPREQDATE)) : null,
     expiry: kind === 'quote' ? parseOstendoDate(cell(r.QUOTEEXPIRY)) : null,
+    instructions: kind === 'quote' ? '' : noteText(r.ORDERNOTES),
     details: buildDetails(r, kind),
     id: cell(r.SYSUNIQUEID) || cell(r.ORDERNUMBER),
     kind,
@@ -146,4 +164,4 @@ async function load(): Promise<FollowUpData> {
 }
 
 /** Cached for 1 hour so Ostendo is read at most a few times an hour, whoever opens the page. */
-export const getFollowUpData = unstable_cache(load, ['jobheader-followup-v8'], { revalidate: 3600, tags: ['followup'] });
+export const getFollowUpData = unstable_cache(load, ['jobheader-followup-v9'], { revalidate: 3600, tags: ['followup'] });

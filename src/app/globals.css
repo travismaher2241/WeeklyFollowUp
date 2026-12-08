@@ -234,6 +234,10 @@ td.note-col, th.note-col { min-width: 240px; }
 
 /* Order items in the details drawer */
 .lines { margin-top: 20px; }
+.instructions { margin: 4px 0 16px; padding: 12px 14px; background: var(--bg, #f6f8fa); border: 1px solid var(--line); border-left: 3px solid var(--green); border-radius: 8px; }
+.instructions h3 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #5b6b75); margin: 0 0 6px; }
+.instructions-text { margin: 0; font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.instructions .muted { margin: 0; }
 .lines h3 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #5b6b75); margin: 0 0 8px; }
 .lines-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .lines-table th { text-align: left; font-weight: 600; font-size: 12px; color: var(--muted, #5b6b75); padding: 6px 8px; border-bottom: 1px solid var(--line); background: var(--bg, #f6f8fa); }

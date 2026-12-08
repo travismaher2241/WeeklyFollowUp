@@ -760,6 +760,12 @@ function Details({ row, today, onClose }: { row: FollowUpRow; today: string; onC
           </button>
         </div>
         {row.description && <p>{row.description}</p>}
+        {!isQuote && (
+          <section className="instructions">
+            <h3>Job Instructions</h3>
+            {row.instructions ? <p className="instructions-text">{row.instructions}</p> : <p className="muted small">No job instructions in Ostendo for this order.</p>}
+          </section>
+        )}
         <dl>
           {[...summary, ...row.details].filter(([, v]) => v).map(([k, v]) => (
             <div key={k} className="dl-row">
