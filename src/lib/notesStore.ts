@@ -55,6 +55,11 @@ function ref() {
   return getFirestore(app()).collection(COLLECTION).doc(DOC);
 }
 
+/** The app's Firestore database (also used for the stock check result). */
+export function firestoreDb() {
+  return getFirestore(app());
+}
+
 /** Turns Firestore's quota error into a plain message. */
 export function friendlyError(e: unknown): string {
   const msg = String((e as { code?: unknown; message?: unknown })?.code ?? '') + ' ' + String((e as Error)?.message ?? '');

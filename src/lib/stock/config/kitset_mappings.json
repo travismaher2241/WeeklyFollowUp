@@ -1,0 +1,262 @@
+{
+ "_about": "Persistent kitset -> product mapping, verified against KITSETCONTENTS on 08/12/2026. PRIMARY components restrict the kitset line; SECONDARY components are reserved from their own stock but never restrict. A kitset found in Ostendo that is not listed here, or whose contents no longer match, is treated conservatively (every non-consumable component restricts) and flagged for manual review. Never overwritten by a data synchronisation.",
+ "kitsets": [
+  {
+   "kitset": "K21000004",
+   "status": "VERIFIED",
+   "verified_on": "2026-12-08",
+   "components": [
+    {
+     "code": "F21000004",
+     "role": "PRIMARY",
+     "basis": "Pipe: the product the kitset is sold as (KITSETCONTENTS line 10, qty 1). Kitset and pipe descriptions are identical. Code suffix matches (K21000004 -> F21000004) but the mapping is taken from KITSETCONTENTS, not the suffix."
+    },
+    {
+     "code": "F21000008",
+     "role": "SECONDARY",
+     "basis": "Sealing rubber ring (PLASDRAIN / Rubber Rings), 1 per pipe. Reserved from its own stock but does not restrict the pipe. Also sold separately as its own Item Code line, where it IS assessed independently."
+    },
+    {
+     "code": "F21000012",
+     "role": "SECONDARY",
+     "basis": "Lubricant tub, 0.05 per pipe: consumable, never restricts."
+    }
+   ]
+  },
+  {
+   "kitset": "K21000005",
+   "status": "VERIFIED",
+   "verified_on": "2026-12-08",
+   "components": [
+    {
+     "code": "F21000005",
+     "role": "PRIMARY",
+     "basis": "Pipe: the product the kitset is sold as (KITSETCONTENTS line 10, qty 1). Kitset and pipe descriptions are identical. Code suffix matches (K21000005 -> F21000005) but the mapping is taken from KITSETCONTENTS, not the suffix."
+    },
+    {
+     "code": "F21000009",
+     "role": "SECONDARY",
+     "basis": "Sealing rubber ring (PLASDRAIN / Rubber Rings), 1 per pipe. Reserved from its own stock but does not restrict the pipe. Also sold separately as its own Item Code line, where it IS assessed independently."
+    },
+    {
+     "code": "F21000012",
+     "role": "SECONDARY",
+     "basis": "Lubricant tub, 0.05 per pipe: consumable, never restricts."
+    }
+   ]
+  },
+  {
+   "kitset": "K21000006",
+   "status": "VERIFIED",
+   "verified_on": "2026-12-08",
+   "components": [
+    {
+     "code": "F21000006",
+     "role": "PRIMARY",
+     "basis": "Pipe: the product the kitset is sold as (KITSETCONTENTS line 10, qty 1). Kitset and pipe descriptions are identical. Code suffix matches (K21000006 -> F21000006) but the mapping is taken from KITSETCONTENTS, not the suffix."
+    },
+    {
+     "code": "F21000010",
+     "role": "SECONDARY",
+     "basis": "Sealing rubber ring (PLASDRAIN / Rubber Rings), 1 per pipe. Reserved from its own stock but does not restrict the pipe. Also sold separately as its own Item Code line, where it IS assessed independently."
+    },
+    {
+     "code": "F21000012",
+     "role": "SECONDARY",
+     "basis": "Lubricant tub, 0.05 per pipe: consumable, never restricts."
+    }
+   ]
+  },
+  {
+   "kitset": "K21000007",
+   "status": "VERIFIED",
+   "verified_on": "2026-12-08",
+   "components": [
+    {
+     "code": "F21000007",
+     "role": "PRIMARY",
+     "basis": "Pipe: the product the kitset is sold as (KITSETCONTENTS line 10, qty 1). Kitset and pipe descriptions are identical. Code suffix matches (K21000007 -> F21000007) but the mapping is taken from KITSETCONTENTS, not the suffix."
+    },
+    {
+     "code": "F21000011",
+     "role": "SECONDARY",
+     "basis": "Sealing rubber ring (PLASDRAIN / Rubber Rings), 1 per pipe. Reserved from its own stock but does not restrict the pipe. Also sold separately as its own Item Code line, where it IS assessed independently."
+    },
+    {
+     "code": "F21000012",
+     "role": "SECONDARY",
+     "basis": "Lubricant tub, 0.05 per pipe: consumable, never restricts."
+    }
+   ]
+  },
+  {
+   "kitset": "K21000018",
+   "status": "VERIFIED",
+   "verified_on": "2026-12-08",
+   "components": [
+    {
+     "code": "F21000018",
+     "role": "PRIMARY",
+     "basis": "Pipe: the product the kitset is sold as (KITSETCONTENTS line 10, qty 1). Kitset and pipe descriptions are identical. Code suffix matches (K21000018 -> F21000018) but the mapping is taken from KITSETCONTENTS, not the suffix."
+    },
+    {
+     "code": "F21000026",
+     "role": "SECONDARY",
+     "basis": "Sealing rubber ring (PLASDRAIN / Rubber Rings), 1 per pipe. Reserved from its own stock but does not restrict the pipe. Also sold separately as its own Item Code line, where it IS assessed independently."
+    },
+    {
+     "code": "F21000012",
+     "role": "SECONDARY",
+     "basis": "Lubricant tub, 0.1 per pipe: consumable, never restricts."
+    }
+   ]
+  },
+  {
+   "kitset": "K21000019",
+   "status": "VERIFIED",
+   "verified_on": "2026-12-08",
+   "components": [
+    {
+     "code": "F21000019",
+     "role": "PRIMARY",
+     "basis": "Pipe: the product the kitset is sold as (KITSETCONTENTS line 10, qty 1). Kitset and pipe descriptions are identical. Code suffix matches (K21000019 -> F21000019) but the mapping is taken from KITSETCONTENTS, not the suffix."
+    },
+    {
+     "code": "F21000027",
+     "role": "SECONDARY",
+     "basis": "Sealing rubber ring (PLASDRAIN / Rubber Rings), 1 per pipe. Reserved from its own stock but does not restrict the pipe. Also sold separately as its own Item Code line, where it IS assessed independently."
+    },
+    {
+     "code": "F21000012",
+     "role": "SECONDARY",
+     "basis": "Lubricant tub, 0.1 per pipe: consumable, never restricts."
+    }
+   ]
+  },
+  {
+   "kitset": "K21000021",
+   "status": "VERIFIED",
+   "verified_on": "2026-12-08",
+   "components": [
+    {
+     "code": "F21000021",
+     "role": "PRIMARY",
+     "basis": "Pipe: the product the kitset is sold as (KITSETCONTENTS line 10, qty 1). Kitset and pipe descriptions are identical. Code suffix matches (K21000021 -> F21000021) but the mapping is taken from KITSETCONTENTS, not the suffix."
+    },
+    {
+     "code": "F21000028",
+     "role": "SECONDARY",
+     "basis": "Sealing rubber ring (PLASDRAIN / Rubber Rings), 1 per pipe. Reserved from its own stock but does not restrict the pipe. Also sold separately as its own Item Code line, where it IS assessed independently."
+    },
+    {
+     "code": "F21000012",
+     "role": "SECONDARY",
+     "basis": "Lubricant tub, 0.1 per pipe: consumable, never restricts."
+    }
+   ]
+  },
+  {
+   "kitset": "K21000047",
+   "status": "VERIFIED",
+   "verified_on": "2026-12-08",
+   "components": [
+    {
+     "code": "F21000047",
+     "role": "PRIMARY",
+     "basis": "Joiner grommet (100 x 225/300); independently significant product, also sold on its own (Item Code lines)."
+    },
+    {
+     "code": "F21000087",
+     "role": "PRIMARY",
+     "basis": "Stub fitting: a separate, independently significant product (PLASDRAIN / Bends / Joiners) needed to make the joiner; assessed as primary, not as a consumable."
+    }
+   ],
+   "note": "Kitset contains more than one independently significant product: each is assessed; the kitset is covered only when all are."
+  },
+  {
+   "kitset": "K21000048",
+   "status": "VERIFIED",
+   "verified_on": "2026-12-08",
+   "components": [
+    {
+     "code": "F21000048",
+     "role": "PRIMARY",
+     "basis": "Joiner grommet (100 x 375/450/525); independently significant product, also sold on its own (Item Code lines)."
+    },
+    {
+     "code": "F21000087",
+     "role": "PRIMARY",
+     "basis": "Stub fitting: a separate, independently significant product (PLASDRAIN / Bends / Joiners) needed to make the joiner; assessed as primary, not as a consumable."
+    }
+   ],
+   "note": "Kitset contains more than one independently significant product: each is assessed; the kitset is covered only when all are."
+  },
+  {
+   "kitset": "K21000049",
+   "status": "VERIFIED",
+   "verified_on": "2026-12-08",
+   "components": [
+    {
+     "code": "F21000049",
+     "role": "PRIMARY",
+     "basis": "Joiner grommet (150 x 300/375); independently significant product, also sold on its own (Item Code lines)."
+    },
+    {
+     "code": "F21000088",
+     "role": "PRIMARY",
+     "basis": "Stub fitting: a separate, independently significant product (PLASDRAIN / Bends / Joiners) needed to make the joiner; assessed as primary, not as a consumable."
+    }
+   ],
+   "note": "Kitset contains more than one independently significant product: each is assessed; the kitset is covered only when all are."
+  },
+  {
+   "kitset": "K21000050",
+   "status": "VERIFIED",
+   "verified_on": "2026-12-08",
+   "components": [
+    {
+     "code": "F21000050",
+     "role": "PRIMARY",
+     "basis": "Joiner grommet (150 x 375/450/525); independently significant product, also sold on its own (Item Code lines)."
+    },
+    {
+     "code": "F21000088",
+     "role": "PRIMARY",
+     "basis": "Stub fitting: a separate, independently significant product (PLASDRAIN / Bends / Joiners) needed to make the joiner; assessed as primary, not as a consumable."
+    }
+   ],
+   "note": "Kitset contains more than one independently significant product: each is assessed; the kitset is covered only when all are."
+  },
+  {
+   "kitset": "K21000051",
+   "status": "VERIFIED",
+   "verified_on": "2026-12-08",
+   "components": [
+    {
+     "code": "F21000051",
+     "role": "PRIMARY",
+     "basis": "Joiner grommet (150 x 600/750/900); independently significant product, also sold on its own (Item Code lines)."
+    }
+   ],
+   "note": "Kitset contains more than one independently significant product: each is assessed; the kitset is covered only when all are."
+  },
+  {
+   "kitset": "K21000052",
+   "status": "VERIFIED",
+   "verified_on": "2026-12-08",
+   "components": [
+    {
+     "code": "F21000108",
+     "role": "PRIMARY",
+     "basis": "300mm PlasDrain to 300mm concrete adaptor part SC370WA: independently significant."
+    },
+    {
+     "code": "F21000109",
+     "role": "PRIMARY",
+     "basis": "300mm PlasDrain to 300mm concrete adaptor part BC08/343: independently significant."
+    }
+   ],
+   "note": "K-series code does NOT share a numeric suffix with its F-series contents (K21000052 -> F21000108 + F21000109): mapping taken from KITSETCONTENTS only."
+  }
+ ]
+}
