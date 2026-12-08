@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMeetingNotes } from './useMeetingNotes';
 import type { FollowUpData, FollowUpRow, ListKind } from '@/lib/followup';
+import type { StockCheckStatus } from '@/lib/stockSync';
+import { readyForCustomer, STOCK_LABEL, stockIsFresh, stockOf, type StockOrder, type StockView } from '@/lib/stockView';
 import {
   addDays,
   daysBetween,
@@ -52,7 +54,81 @@ function calendarDate(r: FollowUpRow): string | null {
   return r.kind === 'quote' ? r.followUpDate : r.required;
 }
 
-export default function FollowUpView({ data, today }: { data: FollowUpData; today: string }) {
+type StockProp = { view: StockView | null; status: StockCheckStatus | null; problem: string | null };
+type StockKey = ReturnType<typeof stockOf>['key'];
+/** Sidebar stock filter. Overlapping views of the same orders, not totals that add up. */
+type StockFilter = '' | 'ready' | 'held' | 'check';
+const HELD: StockKey[] = ['PARTIALLY COVERED', 'INSUFFICIENT STOCK', 'AWAITING INCOMING STOCK', 'IN PRODUCTION'];
+
+function timeText(iso: string): string {
+  return new Date(iso).toLocaleString('en-AU', { timeZone: 'Australia/Melbourne', dateStyle: 'medium', timeStyle: 'short' });
+}
+
+/** Stock result for the page: starts from the server's copy, and can run a fresh read-only check. */
+function useStock(initial: StockProp) {
+  const [view, setView] = useState<StockView | null>(initial.view);
+  const [status, setStatus] = useState<StockCheckStatus | null>(initial.status);
+  const [problem, setProblem] = useState<string | null>(initial.problem);
+  const [checking, setChecking] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+  const fresh = stockIsFresh(view, now);
+  async function reload() {
+    const j = await fetch('/api/stock', { cache: 'no-store' }).then((r) => r.json()).catch(() => null);
+    if (j && j.configured) {
+      setView(j.view ?? null);
+      setStatus(j.status ?? null);
+      return j.status as StockCheckStatus | null;
+    }
+    return null;
+  }
+  async function check() {
+    setChecking(true);
+    setProblem(null);
+    try {
+      const r = await fetch('/api/stock', { method: 'POST' });
+      const j = await r.json().catch(() => ({ ok: false, problem: 'The stock check did not answer.' }));
+      if (j.ok) {
+        setView(j.view);
+        await reload();
+      } else if (j.busy) {
+        // Someone else's check is running: wait for it.
+        for (let i = 0; i < 30; i++) {
+          await new Promise((res) => setTimeout(res, 10_000));
+          const st = await reload();
+          if (!st?.running) break;
+        }
+      } else {
+        setProblem(j.problem ?? 'The stock check failed.');
+        await reload();
+      }
+    } catch {
+      setProblem('Could not reach the app to check stock. Try again.');
+    } finally {
+      setChecking(false);
+      setNow(Date.now());
+    }
+  }
+  const lastFailed = status?.lastAttemptOk === false && (!view || (status.lastAttemptAt ?? '') > view.retrievedAt);
+  const of = (number: string) => stockOf(view, fresh, number);
+  return { view, status, problem: problem ?? (lastFailed ? status?.lastProblem ?? null : null), checking, fresh, check, of };
+}
+
+function StockPill({ k }: { k: StockKey }) {
+  const s = STOCK_LABEL[k];
+  return (
+    <span className={`pill stock-${s.cls}`} title={s.help}>
+      {s.label}
+    </span>
+  );
+}
+
+export default function FollowUpView({ data, today, stock: stockProp }: { data: FollowUpData; today: string; stock: StockProp }) {
+  const stock = useStock(stockProp);
+  const [stockFilter, setStockFilter] = useState<StockFilter>('');
   const [customer, setCustomer] = useState('');
   const [salesperson, setSalesperson] = useState('');
   const [flaggedOnly, setFlaggedOnly] = useState(false);
@@ -83,8 +159,15 @@ export default function FollowUpView({ data, today }: { data: FollowUpData; toda
   }, [data, tab, salesperson, customer, meeting.notes]);
   const reps = useMemo(() => [...new Set(data.rows.map((r) => r.salesperson).filter(Boolean))].sort(), [data]);
 
+  const stockMatch = (r: FollowUpRow) => {
+    if (!stockFilter || r.kind === 'quote') return true;
+    const { key, order } = stock.of(r.number);
+    if (stockFilter === 'ready') return readyForCustomer(key, order);
+    if (stockFilter === 'held') return HELD.includes(key);
+    return key === 'UNVERIFIED' || key === 'UNKNOWN';
+  };
   const shown = data.rows.filter(
-    (r) => (!customer || r.customer === customer) && (!salesperson || r.salesperson === salesperson),
+    (r) => (!customer || r.customer === customer) && (!salesperson || r.salesperson === salesperson) && stockMatch(r),
   );
 
   const open = shown
@@ -176,17 +259,29 @@ export default function FollowUpView({ data, today }: { data: FollowUpData; toda
             ))}
           </select>
         </label>
+        {tab !== 'quote' && (
+          <label className="side-field">
+            Stock
+            <select value={stockFilter} onChange={(e) => setStockFilter(e.target.value as StockFilter)}>
+              <option value="">All orders</option>
+              <option value="ready">Ready to confirm with customer</option>
+              <option value="held">Held up by our stock</option>
+              <option value="check">Stock needs checking</option>
+            </select>
+          </label>
+        )}
         <label className="side-check">
           <input type="checkbox" checked={flaggedOnly} onChange={(e) => setFlaggedOnly(e.target.checked)} />
           Only show ones that need attention
         </label>
-        {(customer || salesperson || flaggedOnly) && (
+        {(customer || salesperson || flaggedOnly || stockFilter) && (
           <button
             className="side-clear"
             onClick={() => {
               setCustomer('');
               setSalesperson('');
               setFlaggedOnly(false);
+              setStockFilter('');
             }}
           >
             Clear filters
@@ -254,6 +349,7 @@ export default function FollowUpView({ data, today }: { data: FollowUpData; toda
           )}
           kinds={tab === 'open' || tab === 'inprogress' ? tab : 'all'}
           today={today}
+          stock={stock}
           onClose={() => setPicking(false)}
         />
       )}
@@ -266,6 +362,7 @@ export default function FollowUpView({ data, today }: { data: FollowUpData; toda
               {refreshing ? 'Refreshing...' : 'Refresh now'}
             </button>
           </p>
+          <StockStatusLine stock={stock} />
         </div>
         <nav className="tabs" role="tablist">
           {tabs.map(([key, count, attention]) => (
@@ -313,6 +410,7 @@ export default function FollowUpView({ data, today }: { data: FollowUpData; toda
                   <th>Required</th>
                   <th className="num">Order Total</th>
                   <th className="num">Total Delivered</th>
+                  <th>Stock</th>
                   <th>Flag</th>
                 </tr>
               </thead>
@@ -335,10 +433,11 @@ export default function FollowUpView({ data, today }: { data: FollowUpData; toda
                     <td>{showDate(r.required) || <span className="muted">Not set</span>}</td>
                     <Value v={r.valueExGst} />
                     <Delivered r={r} />
-                    <td>{flag && <span className="pill red">{FOLLOW_UP_LABEL}</span>}</td>
+                    <td className="stock"><StockPill k={stock.of(r.number).key} /></td>
+                    <td className="flag">{flag && <span className="pill red">{FOLLOW_UP_LABEL}</span>}</td>
                   </tr>
                 ))}
-                {open.length === 0 && <Empty cols={10} />}
+                {open.length === 0 && <Empty cols={11} />}
               </tbody>
             </table>
           </div>
@@ -371,6 +470,7 @@ export default function FollowUpView({ data, today }: { data: FollowUpData; toda
                   <th>Required</th>
                   <th className="num">Order Total</th>
                   <th className="num">Total Delivered</th>
+                  <th>Stock</th>
                 </tr>
               </thead>
               <tbody>
@@ -392,9 +492,10 @@ export default function FollowUpView({ data, today }: { data: FollowUpData; toda
                     <td>{showDate(r.required) || <span className="muted">Not set</span>}</td>
                     <Value v={r.valueExGst} />
                     <Delivered r={r} />
+                    <td className="stock"><StockPill k={stock.of(r.number).key} /></td>
                   </tr>
                 ))}
-                {inProgress.length === 0 && <Empty cols={9} />}
+                {inProgress.length === 0 && <Empty cols={10} />}
               </tbody>
             </table>
           </div>
@@ -426,6 +527,7 @@ export default function FollowUpView({ data, today }: { data: FollowUpData; toda
                   <th>Required</th>
                   <th className="num">Order Total</th>
                   <th className="num">Total Delivered</th>
+                  <th>Stock</th>
                   <th>Flag</th>
                 </tr>
               </thead>
@@ -448,10 +550,11 @@ export default function FollowUpView({ data, today }: { data: FollowUpData; toda
                     <td>{showDate(r.required) || <span className="muted">Not set</span>}</td>
                     <Value v={r.valueExGst} />
                     <Delivered r={r} />
-                    <td>{flag && <span className="pill red">{FOLLOW_UP_LABEL}</span>}</td>
+                    <td className="stock"><StockPill k={stock.of(r.number).key} /></td>
+                    <td className="flag">{flag && <span className="pill red">{FOLLOW_UP_LABEL}</span>}</td>
                   </tr>
                 ))}
-                {allOrders.length === 0 && <Empty cols={10} />}
+                {allOrders.length === 0 && <Empty cols={11} />}
               </tbody>
             </table>
           </div>
@@ -605,7 +708,7 @@ export default function FollowUpView({ data, today }: { data: FollowUpData; toda
         </section>
       )}
 
-      {selected && <Details row={selected} today={today} onClose={() => setSelected(null)} />}
+      {selected && <Details row={selected} today={today} stock={stock} onClose={() => setSelected(null)} />}
     </main>
   );
 }
@@ -731,7 +834,84 @@ function Calendar({
   );
 }
 
-function Details({ row, today, onClose }: { row: FollowUpRow; today: string; onClose: () => void }) {
+type Stock = ReturnType<typeof useStock>;
+
+/** When stock was last checked, with a warning when it is old or the last check failed. */
+function StockStatusLine({ stock }: { stock: Stock }) {
+  const v = stock.view;
+  return (
+    <p className={`muted sub stock-line${!stock.fresh || stock.problem ? ' warn' : ''}`}>
+      {v ? (
+        <>
+          Stock checked {timeText(v.retrievedAt)}
+          {!stock.fresh && ' (out of date, so stock is shown as unknown)'}.{' '}
+        </>
+      ) : (
+        <>Stock not checked yet, so stock is shown as unknown. </>
+      )}
+      <button className="link" onClick={stock.check} disabled={stock.checking || !!stock.status?.running}>
+        {stock.checking || stock.status?.running ? 'Checking stock (about 2 minutes)...' : 'Check stock now'}
+      </button>
+      {stock.problem && <span className="bad"> {stock.problem}</span>}
+    </p>
+  );
+}
+
+/** Why the order has its stock status, line by line. Internal only. */
+function StockBox({ number, stock }: { number: string; stock: Stock }) {
+  const { key, order } = stock.of(number);
+  const n = (x: number) => x.toLocaleString('en-AU', { maximumFractionDigits: 3 });
+  return (
+    <section className="instructions stock-box">
+      <h3>
+        Stock <StockPill k={key} />
+      </h3>
+      {key === 'UNKNOWN' && <p className="muted small">No up-to-date stock check{order ? ` (the last one said: ${STOCK_LABEL[order.status].label})` : ''}. Check stock before asking the customer to confirm.</p>}
+      {key === 'NONE' && <p className="muted small">{STOCK_LABEL.NONE.help}</p>}
+      {order && key !== 'UNKNOWN' && <StockLines order={order} n={n} />}
+      <p className="muted small stock-note">
+        Stock is shared across every outstanding order and allocated earliest required date first, so a figure here is this order&apos;s share, not the total on hand. It covers the main product only (not bolts, washers, kits or paint), and is not a promise of a dispatch date.
+      </p>
+    </section>
+  );
+}
+
+function StockLines({ order, n }: { order: StockOrder; n: (x: number) => string }) {
+  return (
+    <>
+      <p className="small">{order.ready ? 'Fine to ask the customer to confirm dates.' : order.jobStatus !== 'Open' && order.jobStatus !== 'InProgress' ? order.reason : 'Held back from customer date confirmation: we need to sort stock first.'}</p>
+      <table className="lines-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th className="num">To supply</th>
+            <th className="num">Covered</th>
+            <th className="num">Short</th>
+          </tr>
+        </thead>
+        <tbody>
+          {order.lines.map((l) =>
+            l.parts.map((p, i) => (
+              <tr key={`${l.line}-${p.code}`} title={p.detail}>
+                <td>
+                  <div className="line-code">
+                    {l.kitset ? `${l.code} (kitset): ${p.code}` : p.code}
+                  </div>
+                  <div className="muted small">{p.why}</div>
+                </td>
+                <td className="num">{n(p.qty)}</td>
+                <td className="num">{n(p.fromStock + p.fromConversion)}</td>
+                <td className="num">{p.short > 1e-9 ? <span className="bad">{n(p.short)}</span> : ''}</td>
+              </tr>
+            )),
+          )}
+        </tbody>
+      </table>
+    </>
+  );
+}
+
+function Details({ row, today, stock, onClose }: { row: FollowUpRow; today: string; stock: Stock; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -766,6 +946,7 @@ function Details({ row, today, onClose }: { row: FollowUpRow; today: string; onC
             {row.instructions ? <p className="instructions-text">{row.instructions}</p> : <p className="muted small">No job instructions in Ostendo for this order.</p>}
           </section>
         )}
+        {!isQuote && <StockBox number={row.number} stock={stock} />}
         <dl>
           {[...summary, ...row.details].filter(([, v]) => v).map(([k, v]) => (
             <div key={k} className="dl-row">
@@ -856,6 +1037,7 @@ function PickOrders({
   rows,
   today,
   kinds,
+  stock,
   onClose,
 }: {
   customer: string;
@@ -863,6 +1045,7 @@ function PickOrders({
   rows: FollowUpRow[];
   today: string;
   kinds: 'open' | 'inprogress' | 'all';
+  stock: Stock;
   onClose: () => void;
 }) {
   const all = !customer;
@@ -870,7 +1053,14 @@ function PickOrders({
     () => [...rows].sort((a, b) => (all ? a.customer.localeCompare(b.customer) : 0) || (a.required ?? '9999').localeCompare(b.required ?? '9999')),
     [rows, all],
   );
-  const [chosen, setChosen] = useState<Set<string>>(() => new Set(rows.map((r) => r.id)));
+  // Orders held up by our own stock start unticked: we should not ask those customers for dates.
+  // With no up-to-date stock check, nothing starts ticked, so a held order is never sent by mistake.
+  const ready = (r: FollowUpRow) => {
+    const { key, order } = stock.of(r.number);
+    return readyForCustomer(key, order);
+  };
+  const [chosen, setChosen] = useState<Set<string>>(() => new Set(rows.filter(ready).map((r) => r.id)));
+  const heldBack = rows.filter((r) => !ready(r)).length;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -881,7 +1071,7 @@ function PickOrders({
   const nextMonday = addDays(mondayOf(today), 7);
   const weeks = (n: number) => {
     const end = addDays(nextMonday, 7 * n - 1);
-    setChosen(new Set(sorted.filter((r) => r.required && r.required >= nextMonday && r.required <= end).map((r) => r.id)));
+    setChosen(new Set(sorted.filter((r) => r.required && r.required >= nextMonday && r.required <= end && ready(r)).map((r) => r.id)));
   };
   const range = (n: number) => `${showDate(nextMonday).slice(0, 5)} to ${showDate(addDays(nextMonday, 7 * n - 3)).slice(0, 5)}`;
   const toggle = (id: string) =>
@@ -908,6 +1098,20 @@ function PickOrders({
             Cancel
           </button>
         </div>
+        {!stock.fresh ? (
+          <div className="stock-line warn pick-note">
+            <span>
+              <strong>Stock has not been checked recently</strong>, so no orders are ticked. Check stock first, or tick orders yourself if you are sure.
+            </span>
+            <button className="secondary small-btn" onClick={stock.check} disabled={stock.checking}>
+              {stock.checking ? 'Checking stock…' : 'Check stock now'}
+            </button>
+          </div>
+        ) : heldBack > 0 ? (
+          <div className="stock-line pick-note">
+            {heldBack} {heldBack === 1 ? 'order is' : 'orders are'} unticked because we are waiting on our own stock. Tick {heldBack === 1 ? 'it' : 'them'} if you still want to ask the customer.
+          </div>
+        ) : null}
         <div className="pick-quick">
           <span className="muted small">Tick:</span>
           <button className="secondary small-btn" onClick={() => weeks(1)} title={range(1)}>
@@ -937,11 +1141,13 @@ function PickOrders({
                 <th>Description</th>
                 <th>Status</th>
                 <th>Required</th>
+                <th>Stock</th>
               </tr>
             </thead>
             <tbody>
               {sorted.map((r) => {
                 const colour = r.kind === 'inprogress' ? inProgressColour(r.required, today) : null;
+                const st = stock.of(r.number);
                 return (
                   <tr key={r.id} className={chosen.has(r.id) ? 'picked' : ''} onClick={() => toggle(r.id)}>
                     <td>
@@ -956,6 +1162,14 @@ function PickOrders({
                       {partDelivered(r) && <div><span className="pill blue">Part delivered</span></div>}
                     </td>
                     <td>{r.required ? <span className={colour ? `pill ${colour}` : ''}>{showDate(r.required)}</span> : <span className="muted">Not set</span>}</td>
+                    <td>
+                      <StockPill k={st.key} />
+                      {st.order && st.key !== 'FULLY COVERED' && (
+                        <div className="muted small stock-reason" title={st.order.reason}>
+                          {st.order.reason}
+                        </div>
+                      )}
+                    </td>
                   </tr>
                 );
               })}

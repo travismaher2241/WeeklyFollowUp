@@ -1,0 +1,352 @@
+{
+ "_about": "Authoritative manual relationship decisions. They override historical, BOM and automated evidence and are never changed by a data synchronisation. Directional: a decision applies to (source -> destination) only; the reverse direction is NOT implied. To change a decision, edit this file and add a new dated entry to history.",
+ "decisions": [
+  {
+   "source": "F18200010R",
+   "destination": "F18200012F",
+   "decision": "APPROVED",
+   "ratio": 1.0,
+   "ratio_status": "VERIFIED FROM EVIDENCE",
+   "ratio_evidence": "Ratio 1 verified: 6 Assembly Orders (WO3891, WO4124, WO4237, WO4334, WO4718, WO4831; 13/02/2026-31/08/2026) each consumed exactly 1 F18200010R per F18200012F made (17 in, 17 out). Not in F18200012F's current BOM (which lists F18200012R).",
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "APPROVED",
+     "by": "Trav",
+     "note": "Physical conversion approved; numerical ratio verified by the engine from assembly history, not assumed."
+    }
+   ]
+  },
+  {
+   "source": "F18200330R",
+   "destination": "F18200330F",
+   "decision": "APPROVED",
+   "ratio": 1.0,
+   "ratio_status": "VERIFIED FROM EVIDENCE",
+   "ratio_evidence": "Ratio 1 verified: 4 Assembly Orders (WO2160, WO2349, WO4387, WO4791; 11/10/2024-31/08/2026) each consumed exactly 1 F18200330R per F18200330F made (8 in, 8 out). F18200330F has no current BOM in Ostendo.",
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "APPROVED",
+     "by": "Trav",
+     "note": "Physical conversion approved; numerical ratio verified by the engine from assembly history, not assumed."
+    }
+   ]
+  },
+  {
+   "source": "F18111020",
+   "destination": "F18111021",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Not a legitimate primary stock conversion. Historical evidence retained for audit only; never used and never raises an unverified-relationship warning."
+    }
+   ]
+  },
+  {
+   "source": "F18111036",
+   "destination": "F18111035",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Not a legitimate primary stock conversion. Historical evidence retained for audit only; never used and never raises an unverified-relationship warning."
+    }
+   ]
+  },
+  {
+   "source": "F18PM00002",
+   "destination": "F18111021",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Not a legitimate primary stock conversion. Historical evidence retained for audit only; never used and never raises an unverified-relationship warning."
+    }
+   ]
+  },
+  {
+   "source": "F18200240F",
+   "destination": "F18200210F",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Not a legitimate primary stock conversion. Historical evidence retained for audit only; never used and never raises an unverified-relationship warning."
+    }
+   ]
+  },
+  {
+   "source": "F18500512R",
+   "destination": "F18500510F",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Not a legitimate primary stock conversion. Historical evidence retained for audit only; never used and never raises an unverified-relationship warning."
+    }
+   ]
+  },
+  {
+   "source": "F18500509R",
+   "destination": "F18500514F",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Not a legitimate primary stock conversion. Historical evidence retained for audit only; never used and never raises an unverified-relationship warning."
+    }
+   ]
+  },
+  {
+   "source": "F18500518R",
+   "destination": "F18500516F",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Not a legitimate primary stock conversion. Historical evidence retained for audit only; never used and never raises an unverified-relationship warning."
+    }
+   ]
+  },
+  {
+   "source": "F18111081",
+   "destination": "F18111013",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Not a legitimate primary stock conversion. Historical evidence retained for audit only; never used and never raises an unverified-relationship warning."
+    }
+   ]
+  },
+  {
+   "source": "F18111020",
+   "destination": "F18111016",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Not a legitimate primary stock conversion. Historical evidence retained for audit only; never used and never raises an unverified-relationship warning."
+    }
+   ]
+  },
+  {
+   "source": "F18111020",
+   "destination": "F18111017",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Not a legitimate primary stock conversion. Historical evidence retained for audit only; never used and never raises an unverified-relationship warning."
+    }
+   ]
+  },
+  {
+   "source": "F18200230F",
+   "destination": "F18200210F",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Not a legitimate primary stock conversion. Historical evidence retained for audit only; never used and never raises an unverified-relationship warning."
+    }
+   ]
+  },
+  {
+   "source": "F18200230F",
+   "destination": "F18200211F",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Not a legitimate primary stock conversion. Historical evidence retained for audit only; never used and never raises an unverified-relationship warning."
+    }
+   ]
+  },
+  {
+   "source": "F18500518R",
+   "destination": "F18500514F",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Not a legitimate primary stock conversion. Historical evidence retained for audit only; never used and never raises an unverified-relationship warning."
+    }
+   ]
+  },
+  {
+   "source": "F18500520R",
+   "destination": "F18500516F",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Not a legitimate primary stock conversion. Historical evidence retained for audit only; never used and never raises an unverified-relationship warning."
+    }
+   ]
+  },
+  {
+   "source": "F18200124R",
+   "destination": "F18200122F",
+   "decision": "UNVERIFIED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), manual review of the 17 relationships listed in the Phase 3 'Relationships Requiring Review' worksheet, Phase 4 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REMAIN UNVERIFIED",
+     "by": "Trav",
+     "note": "Not used for stock calculations. Flagged for manual review only where it could materially change an outstanding order."
+    }
+   ]
+  },
+  {
+   "source": "F18505215R",
+   "destination": "F18505257F",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), final business decision review, Phase 5 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Permanently rejected (Phase 5). Neither source may be used for F18505257F. Historical evidence retained for audit; no uncertainty warnings."
+    }
+   ]
+  },
+  {
+   "source": "F18505253R",
+   "destination": "F18505257F",
+   "decision": "REJECTED",
+   "ratio": null,
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), final business decision review, Phase 5 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "REJECTED",
+     "by": "Trav",
+     "note": "Permanently rejected (Phase 5). Neither source may be used for F18505257F. Historical evidence retained for audit; no uncertainty warnings."
+    }
+   ]
+  },
+  {
+   "source": "F18505514R",
+   "destination": "F18505514F",
+   "decision": "APPROVED",
+   "ratio": 1.0,
+   "stated_ratio": 1.0,
+   "ratio_status": "STATED BY PLASGAIN",
+   "ratio_evidence": "Plasgain stated 1:1. Evidence differs: current BOM of F18505514F lists 2 x F18505514R per unit, and the only assembly (17/11/2026) consumed 2 per unit. Confirmation requested.",
+   "decided_on": "2026-12-08",
+   "decided_by": "Trav",
+   "basis": "Trav (Plasgain), final business decision review, Phase 5 brief 08/12/2026",
+   "history": [
+    {
+     "date": "2026-12-08",
+     "decision": "APPROVED",
+     "by": "Trav",
+     "note": "Permanently approved (Phase 5), ratio 1:1 as stated, this direction only."
+    }
+   ]
+  }
+ ]
+}

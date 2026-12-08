@@ -1,0 +1,4 @@
+{
+ "_about": "Optional manual classification of negative-stock items, overriding the automatic classification. Format: {\"ITEMCODE\": {\"class\": \"...\", \"note\": \"...\", \"date\": \"YYYY-MM-DD\"}}. Classes: OUTSTANDING CONVERSION, INVENTORY TIMING, INVENTORY ADJUSTMENT, UNEXPLAINED, OTHER.",
+ "overrides": {}
+}

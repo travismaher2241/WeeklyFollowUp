@@ -289,13 +289,16 @@ td .pill.blue { font-size: 11px; padding: 0 6px; }
 .pick-table th:nth-child(2) { width: 12%; }   /* Order */
 .pick-table th:nth-child(3) { width: 14%; }   /* Purchase order */
 .pick-table th:nth-child(4) { width: auto; }  /* Description */
-.pick-table th:nth-child(5) { width: 14%; }   /* Status */
-.pick-table th:nth-child(6) { width: 13%; }   /* Required */
-.pick-table.all th:nth-child(3) { width: 20%; } /* Customer */
-.pick-table.all th:nth-child(4) { width: 12%; } /* Purchase order */
+.pick-table th:nth-child(5) { width: 12%; }   /* Status */
+.pick-table th:nth-child(6) { width: 11%; }   /* Required */
+.pick-table th:nth-child(7) { width: 17%; }   /* Stock */
+.pick-table.all th:nth-child(2) { width: 9%; }  /* Order */
+.pick-table.all th:nth-child(3) { width: 16%; } /* Customer */
+.pick-table.all th:nth-child(4) { width: 11%; } /* Purchase order */
 .pick-table.all th:nth-child(5) { width: auto; }
-.pick-table.all th:nth-child(6) { width: 13%; }
-.pick-table.all th:nth-child(7) { width: 12%; }
+.pick-table.all th:nth-child(6) { width: 11%; }
+.pick-table.all th:nth-child(7) { width: 11%; }
+.pick-table.all th:nth-child(8) { width: 16%; } /* Stock */
 .pick-table td .pill { white-space: nowrap; }
 @media (max-width: 600px) { .pick-table th, .pick-table td { padding: 6px 3px; font-size: 11.5px; } .pick-table th.c-tick { width: 26px; } .dialog { padding: 14px 10px; } }
 
@@ -304,3 +307,31 @@ td .pill.blue { font-size: 11px; padding: 0 6px; }
 .tabs { flex: 0 0 auto; }
 .tab { padding: 7px 12px; }
 @media (min-width: 1000px) { .top { flex-wrap: nowrap; } }
+
+/* Stock status (internal only; never in customer spreadsheets) */
+.pill.stock-green { background: var(--green-soft); color: #05603a; }
+.pill.stock-amber { background: var(--amber); color: var(--amber-text); }
+.pill.stock-red { background: var(--red); color: var(--red-text); }
+.pill.stock-blue { background: #eef4ff; color: #1d3a6b; }
+.pill.stock-purple { background: #f4efff; color: #53389e; }
+.pill.stock-grey { background: #eef1f4; color: #475467; }
+.stock-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.stock-line.warn { color: var(--amber-text); }
+.pick-note { margin: 0 0 10px; padding: 8px 12px; border-radius: 8px; background: var(--green-soft); color: #05603a; font-size: 13px; justify-content: space-between; }
+.pick-note.warn { background: var(--amber); }
+.stock-box h3 { display: flex; align-items: center; gap: 8px; }
+.stock-box h3 .pill { text-transform: none; letter-spacing: 0; }
+.stock-box .lines-table { margin: 6px 0; }
+.stock-box .line-code { font-weight: 600; overflow-wrap: anywhere; }
+.stock-note { margin-top: 6px !important; }
+td .pill[class*="stock-"] { font-size: 11.5px; }
+/* Stock and flag pills may wrap so the order tables still fit the screen with the Stock column */
+td.stock, td.flag { white-space: normal; min-width: 0; }
+td.stock .pill, td.flag .pill { white-space: normal; max-width: 96px; line-height: 1.35; }
+.pick-table td .stock-reason { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+td.desc { min-width: 180px; }
+@media (max-width: 1400px) {
+  td.desc { min-width: 120px; }
+  td.cust { min-width: 100px; }
+}
+td.desc, td.cust { overflow-wrap: anywhere; }
